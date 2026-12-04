@@ -1,46 +1,34 @@
 class LRUCache {
-    int capacity_;
-    list<int> keyList_;
-    unordered_map<int, pair<int, list<int>::iterator>> hashMap_;
-
-    void insert(int key, int value) {
-        keyList_.push_front(key);
-        hashMap_[key] = make_pair(value, keyList_.begin());
-    }
-
 public:
+    int capacity_;
+    std::unordered_map<int, pair<int, list<int>::iterator>> hashMap_;
+    std::list<int> list_;
+
     LRUCache(int capacity) { capacity_ = capacity; }
 
     int get(int key) {
         auto it = hashMap_.find(key);
         if (it == hashMap_.end()) {
             return -1;
+        } else {
+            list_.splice(list_.begin(), list_, it->second.second);
+            return it->second.first;
         }
-
-        keyList_.erase(it->second.second);
-        keyList_.push_front(key);
-        hashMap_[key].second = (keyList_.begin());
-
-        return it->second.first;
     }
 
     void put(int key, int value) {
         auto it = hashMap_.find(key);
-
         if (it != hashMap_.end()) {
-            keyList_.erase(it->second.second);
-            keyList_.push_front(key);
-
-            hashMap_[key] = make_pair(value, keyList_.begin());
+            it->second.first = value;
+            list_.splice(list_.begin(), list_, it->second.second);
             return;
         }
-
-        if (hashMap_.size() == capacity_) {
-            hashMap_.erase(keyList_.back());
-            keyList_.pop_back();
+        if (list_.size() == capacity_) {
+            hashMap_.erase(list_.back());
+            list_.pop_back();
         }
-
-        insert(key, value);
+        list_.push_front(key);
+        hashMap_[key] = {value, list_.begin()};
     }
 };
 
